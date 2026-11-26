@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Theme: Sakura (blush paper, plum ink, cherry-blossom pink accent, rounded serif headings) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idempotency Demo</title>
+<meta name="description" content="A Spring Boot payments endpoint that charges at most once per Idempotency-Key, with retries, a reused key and concurrent requests.">
+<style>
+:root{--bg:#fdf6f7;--surface:#ffffff;--ink:#3b2433;--muted:#7a6170;--line:#f0d9e0;--accent:#d6457a;--accent-soft:#fbe4ec;--leaf:#5b8a5a;--code:#f8ecef}
+@media (prefers-color-scheme: dark){:root{--bg:#1c1418;--surface:#261b21;--ink:#f3e6ec;--muted:#b89cab;--line:#3d2b34;--accent:#f48fb1;--accent-soft:#3a2230;--leaf:#8cc08a;--code:#2e2028}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+main{max-width:880px;margin:0 auto;padding:44px 16px 64px}
+h1,h2{font-family:"Hoefler Text",Georgia,serif;letter-spacing:-.01em}
+h1{font-size:clamp(1.7rem,5.5vw,2.5rem);margin:.2em 0;line-height:1.15}
+h1 span{color:var(--accent)}
+h2{font-size:1.25rem;margin-top:2.2em;padding-bottom:6px;border-bottom:2px dotted var(--line)}
+.kicker{margin:0;color:var(--accent);font:600 .8rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+p.lead{color:var(--muted);font-size:1.12rem}
+a{color:var(--accent)}
+.links a{display:inline-block;margin:6px 10px 6px 0;padding:8px 16px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);background:var(--surface);text-decoration:none;font:500 .9rem ui-monospace,monospace}
+.links a:hover{background:var(--accent);color:var(--surface)}
+.wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font:600 .78rem ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);border-radius:6px}
+code{padding:1px 5px;font-size:.9em}
+pre{padding:14px;overflow-x:auto;border-left:4px solid var(--accent);font-size:.84rem}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font:500 .8rem ui-monospace,monospace;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--leaf) 16%,transparent);color:var(--leaf)}
+ul li{margin:4px 0}
+footer{margin-top:48px;color:var(--muted);font-size:.85rem;border-top:2px dotted var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">josesaid / idempotency-demo</p>
+<h1>Idempotency Keys <span>✿</span> charge at most once</h1>
+<p class="lead">A Spring Boot payments endpoint that charges at most once per <code>Idempotency-Key</code>, even with client retries, a reused key with another body, or several requests racing with the same key.</p>
+<div class="links">
+<a href="https://github.com/josesaid/idempotency-demo">Source on GitHub</a>
+<a href="diagrams/english/workflow-english.html">Diagrams (English)</a>
+<a href="diagrams/spanish/flujo-espa%C3%B1ol.html">Diagramas (español)</a>
+<a href="https://josesaid.github.io/">All projects</a>
+</div>
+
+<h2>Stack</h2>
+<div class="wrap"><table>
+<tr><th>Language</th><td>Java 21</td></tr>
+<tr><th>Framework</th><td>Spring Boot 3.3.5 (Web, Data JPA)</td></tr>
+<tr><th>Database</th><td>H2 in memory, table <code>idempotency_record</code> with <code>UNIQUE(idem_key)</code></td></tr>
+<tr><th>Messaging / Cloud / Docker</th><td>Not used</td></tr>
+<tr><th>Build</th><td>Maven 3.9+ · port 8080</td></tr>
+</table></div>
+
+<h2>Endpoints</h2>
+<div class="wrap"><table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td><code>POST</code></td><td><code>/payments</code></td><td>Creates a payment; requires the <code>Idempotency-Key</code> header</td></tr>
+<tr><td><code>GET</code></td><td><code>/payments/executions</code></td><td>How many real charges happened</td></tr>
+</table></div>
+
+<h2>Run it</h2>
+<pre>git clone https://github.com/josesaid/idempotency-demo.git
+cd idempotency-demo
+mvn spring-boot:run      # or: mvn test</pre>
+
+<h2>Scenarios</h2>
+<div class="wrap"><table>
+<tr><th>Scenario</th><th>Answer</th><th>Diagrams</th></tr>
+<tr><td>A · First request</td><td><span class="pill ok">201</span></td><td><a href="diagrams/english/scenario-a-first-request.html">EN</a> · <a href="diagrams/spanish/escenario-a-primera-peticion.html">ES</a></td></tr>
+<tr><td>B · Retry with the same key</td><td><span class="pill ok">200</span> stored response</td><td><a href="diagrams/english/scenario-b-retry-same-key.html">EN</a> · <a href="diagrams/spanish/escenario-b-reintento-misma-clave.html">ES</a></td></tr>
+<tr><td>C · Same key, different body</td><td><span class="pill">422</span></td><td><a href="diagrams/english/scenario-c-different-body.html">EN</a> · <a href="diagrams/spanish/escenario-c-cuerpo-distinto.html">ES</a></td></tr>
+<tr><td>D · Concurrent requests</td><td><span class="pill ok">201</span> <span class="pill">409</span></td><td><a href="diagrams/english/scenario-d-concurrent-requests.html">EN</a> · <a href="diagrams/spanish/escenario-d-peticiones-concurrentes.html">ES</a></td></tr>
+<tr><td>E · Provider failure</td><td><span class="pill">500</span> → <span class="pill ok">201</span></td><td><a href="diagrams/english/scenario-e-provider-failure.html">EN</a> · <a href="diagrams/spanish/escenario-e-falla-del-proveedor.html">ES</a></td></tr>
+</table></div>
+
+<h2>Key ideas</h2>
+<ul>
+<li><strong>Reserve before charging:</strong> <code>IdempotencyReserver.reserve</code> commits a <code>PROCESSING</code> row in its own transaction (<code>REQUIRES_NEW</code>) before the provider is called.</li>
+<li><strong>The database decides races:</strong> concurrent requests all pass the first lookup; the <code>UNIQUE</code> constraint lets only one INSERT win, and the rest answer <code>409</code> from the winner's row.</li>
+<li><strong>Hash before status:</strong> a SHA-256 of the body is stored with the key, so reusing a key for another payment gets <code>422</code>.</li>
+<li><strong>Replay, don't recharge:</strong> completed keys return the stored response with <code>200</code>.</li>
+<li><strong>Release on failure:</strong> if the provider throws, the row is deleted so the key can be retried.</li>
+</ul>
+
+<footer>Part of <a href="https://josesaid.github.io/">josesaid.github.io</a> · Theme: Sakura</footer>
+</main>
+</body>
+</html>
