@@ -6,6 +6,8 @@ A payments endpoint that charges **at most once** per `Idempotency-Key`, even wi
 
 Project page: https://josesaid.github.io/idempotency-demo/
 
+Article on dev.to: [Charge Once, Retry Forever: Idempotency Keys in Spring Boot](https://dev.to/said_olano/charge-once-retry-forever-idempotency-keys-in-spring-boot-p01)
+
 ## Overview
 
 `POST /payments` requires an `Idempotency-Key` header. The first request with a key reserves it in the `idempotency_record` table (status `PROCESSING`), calls the simulated payment provider, and stores the response (status `COMPLETED`). Later requests with the same key never reach the provider:
