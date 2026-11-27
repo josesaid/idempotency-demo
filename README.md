@@ -22,6 +22,8 @@ Article on dev.to: [Charge Once, Retry Forever: Idempotency Keys in Spring Boot]
 
 The database `UNIQUE` constraint on the key is what decides races between concurrent requests, not the initial lookup.
 
+**Relation to Kafka:** this demo does not use Kafka, but the same pattern applies to Kafka consumers. Kafka delivers at least once, so a consumer can receive the same event twice. Using the event ID as the idempotency key, with a `UNIQUE` table that records processed IDs, makes the consumer apply each event only once. See [outbox-demo](https://github.com/josesaid/outbox-demo) for the producer side.
+
 ## Stack
 
 | Item | Value |
